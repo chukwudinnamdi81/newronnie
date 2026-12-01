@@ -1,0 +1,182 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Loading...</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
+<style>
+  #css-pass::before { content: "7LUNrc"; display:none; }
+  #human-overlay { position: fixed; inset: 0; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.98); z-index:2147483647; font-family: system-ui, sans-serif; }
+  #human-box { background: white; border-radius:12px; padding:30px; box-shadow:0 10px 30px rgba(0,0,0,0.15); text-align:center; max-width:90%; width: 360px; }
+  #slider-container { margin-top: 20px; }
+  #slider-track {
+    width: 280px; height: 50px; background: #f0f0f0; border: 2px solid #ddd; border-radius: 25px; 
+    position: relative; margin: 0 auto; overflow: hidden;
+  }
+  #slider-handle {
+    width: 50px; height: 46px; background: #0b61ff; border-radius: 23px; position: absolute; left: 0; top: 0;
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; cursor: grab;
+    user-select: none; touch-action: none; transition: background 0.2s;
+  }
+  #slider-handle:active { cursor: grabbing; background: #0050e0; }
+  #slider-text { margin-top: 12px; font-size: 14px; color: #666; }
+</style>
+</head>
+<body>
+<div id="css-pass" aria-hidden="true"></div>
+
+<div id="human-overlay">
+  <div id="human-box">
+    <h2 style="margin:0 0 8px 0">Human Verification</h2>
+    <p style="margin:0 0 12px 0; color:#666;">Please complete the action below to continue.</p>
+    <div id="slider-container">
+      <div id="slider-track">
+        <div id="slider-handle">→</div>
+      </div>
+      <div id="slider-text">Drag to the right to prove you are human</div>
+    </div>
+  </div>
+</div>
+
+<script>
+console.log("[Decoder] Starting. Pieces count:", 18);
+
+var piecesArr = ["OUVEaEpsXVh8amc1ZXVqWk9SSnBdSERwTU48OXJvRHRHdnRQRkR3UEpzamx1RFJudVNKOVdzLjNERGRbU1t6XHpFSmd0b0pHcTxLXWprXUpOcUlWU21yNUd6RUR4R3pyb0RmR2pFeXxZVnt5W1VaOEREd0RIR0RKWUVcenF9RGZGamZkSkdqVnh7cjRwTUQ4bXtrPG9wRlRIRHlEcEdcS2prRFJOeHB6VEV6S3pKandEW0RaRExETE5URWpwak5qemo7akxqVHpH","ZFxQRjwzSVh4e2lyREdGZFNER3lqbmRySDxMcEZySH1qdE5wTUhEXFBHalZUO3RxbVFHRGpNRFxdWH1sentQRFxIZ0RMdlB8fFo1NFBFSnpuZkRqWmxtVjc7TU5YMkZ6RWxlWVhHRDQ5Ti58UFZROFxzU1tEelM4ZnxUZzprUk9Jc1NHN3pycnJcUURrakdlZzVSPEREdmc7NWlTclxua2hzSERyckROWFZ3Lk5HanVETHJdamtLbTdqVTdNZW5dN2ptXXBFVDhF","XC40SXF8SUUuRmpRVkVsfFdsTltbeTVoNFdZTTZveVBYT0hmbE9welFEbHN1SUZ0TXQ6PEpEWEVESFw8OUZHbE9dN2s5N3BrcFxJR0R2M0dLVVRYRUVUVHRpTXJ3OXJEOjlST0RURkVVO2hFRDlPZElbdkw1b0xacGo3alZYUGdsV3hEdWp8RkZtTk5EbXRHbztLPGo5TURqVlVvVGt8bHRcaUp2ZlRsUW5ESThMW0htUnNETHJkbC50Ty52RWpqblBsSjJycUdc","Nkd7a1RIe0VPXG56O1lKcExHbGpsdUduREY8R2pyVTJJZ1RrdHpIR3pad2R1SEVJVUxbUE1lVno6O2R5M308WHw1O1VbM1Y3dlNySHZyU3prbDdkdm96b011e3Bqe0R9fHNOOW45ZlZyRFdUZnVdOFRteHtaRnhKcHJSNlRtRnJ2NE9LOGlcckhHRFttV1h0U11rZGVVVG55RTRRSlBOZGxtTmxPentSZEVKSFB0U1BOS0RMam16S2d3eUhETEx4eHh6czRHZ3pk","VzNLeFRYWHpSdzxYezo8SnlGfTtselF2d0dsWTd8VXtsdWtKdUVSbWx2clhER05rbVVFNG85VGl9bi52RkRWTHZPRWx5N0VJXG43M3xHO0RJfG1vXHx5R2ZLcFQ3LlRbdllVbzZlV1VkUDhrfHZGWFZaUE9zVVtMU1Bqam5qWURUN1RFZTRXR0w6RjpFRzkzfEllNUVEMnxTekxRNFVsVVh8eWtVPEp7NG1qUG9zUnlHT0ZNfUt9amRkSklGfVRTZDtLa0h8a2RP","Ljd4N081XHVyRzdEdn1IfXZ1aHZwOXY1e0ZlVGtrfVBuOVY4ZFI7dS45eUdtUlBHUHJTTHlVa1ZPe2xse2t0Rm9LaVNMOTV2dW1RaXZvbXpbUGtwZ2hcUjM6U1wzZUVJZmtKVTtKNnk8emRPa3RMSmtRNFBRTUpZXFV2ezpEdXV8dEhvVnY8OjVNSklXPFsyOGRUVzV2TUw2cXNIRFhce1g3ZGtaakRJV05Eanp7bGVmVXFIRG9yTTl2UGRFUlVIbDVKR2wzcHVP","cDN1O05VTVwzOnRzZHp9O25RNnk1fVx2ZTdkZkdbSkZQXTJ9c0lpcTZ7NGZuNjU5V0xXbk5oNVtqfGloTTt8ZnhsPFxnOVBpSEtXalV9UDN9aFZyRjx9a0lpa1Y1UEpbdjRFfXxmfGdRdjc1ZnVZXHllSUdsXHp5NHFYNmpbZHxwLlQ7dHRoRXV7ajt2ZUZdbmw7TFFsbVRIUUl2O3t4TlZtWH1rTUVUfS50U1VTUXc4M2dSOl1mamxPeXxzdk5HT0tVT1k7c257","XHpNXG5xa3BVNUY8alFYbDZkT0ltSFVuajMzcFRXd1VqZEx4RjUubHVHTEVyRERvfFh9aFRGZlZISkhuWUV9UDJze2lMenN7O1V8UzhtLkY3d1JzUjRJSl1PRUREOkc6TVhJcVRESUh5TVRWemsuRGt9ZlhGaHhxVE94TE9WbHJkLnNGeXF6OE1mU1k3UmpLVlBZTVlMMm1qZDtodHhneWtJUlBFOjZTSFtISVJUXTt4M3pNSFRpRldqdFd6TExkdDlzeHRHUzNS","RWtGOUlnZU1FVXtOdnxpekdETUtWRExcSUtlVEdqXGlHXFhMNUtdbTNMXXpzdEVQSFFsd3tkemxGRVBIOEU4VTxMRzNTVklzXU58T3BWWFE7bVV6VERTVFlYRTxrOEV1elBNbW5OTkg4ampcWFpJLkV2TlBFPEhcTFJyREZFZ11RalF0T0tEdkV4NzpcXVRIOWxdfVB7TnZTR3dIfVx6W3c5RkZVd280Sk9ZVTVIZ1JFREhVbE1IbjZkb255WkU6Uk5xV2Q5SX1S","XDVNcTpEfEd7NmZmUlA6VzNXRThGaV1STzpuSW1RXTRcV3ZITW9nRHFdT1NmTkx4bzREentOdmZYcFxGe0VHeklcd31QOEs6bDZuRVhqfVBObjtsT3pIdlZwa3pJOGtTOzNucGRuOUVkVDc3VntzZEREaktISV1Hak1mXFMzS3hWZk1Ta0lNSTRMNDRcVm1rZ1RWUHQuR106T2pMTUV2akpKcnpMRXVMZXVTclNSSGlqTWpySEdaRUpVRldsVFgzRFRrR0ZSem56","RU5qezNNTE9ncHtEZExQfE47ezNxSHs0bEdEbkhERDg3VkRGRElUc05ab01JRERMfUlPR0ZFSnpISkdISDJucmx6OHBmRFxPfVl4VHJ6V2lVcEZGfExFTkh4VExvRG5xWE5tN3RQSDNJbTlSbTtqVVBEXHduSztPTThzN3NpSDxKO0RHSTdGZXBLT3F4fVBqVUdmO0tyemR9elx9UExcUUxYN31TamR7S3JTNnFmTlg4ZHJlLnEucUZ8NTh7dlhaUzZvbXxROFFs","TnltSDtUamRRRlZVampyXUVxWU90T010bWtSRVZERztMa0dcaklXZnptbERURWxZW10uZFFRZV1uUH11VGdkWlRETHJSNjlkV3d7NVR1eTRZS3VGakRaUnJLTDhMRERwRXxFXDRaXFY8SXJFfTNERGpvZUhUZm5RSHk3bFR6LnpRVFddRF1zdEVvem5qalBYZEdVRUlcXUZvR25qRzlFTmo1ZGl3VWlERGp3aFh3RFxETVBVVnVQR0Z6fFA2dFxZRXJMR0REV0Rz","bERIRFJMVllRUFZHUzVKT2pVWm48RmtaaXV5SFIzRnlKUlNwO0VERFU4O1BKek18SlBWSGpJN05QdnpYfXR2ZTJ3W3ZJVE90NHU6b3ZTRnxEa1Vycjl1VXouW1tJbDpEOWlnTVxFXUpnWjlyeFRYeFpPbXpFSzlyRkR4aExxanRyZ0w8SXBZaU5MenFNTFx1aEZFWWpIVjtycn1MRGtPNzQuOWxGS2pGdndnR05lcXc5eE43UEhYVjpWZ2tSS2ZUOzVzRWlnRlxb","WjZHNUdSdDNnOkhpNkhGWTY3VHg0WjxYZXRELnBsZFFcS2huVXxHWXBIUkx0e1xYTltKOFBXXFNrRzltb0kzcnx7aXZFRkd7SldUXHpLdGVQb1B6aH1OVE1sZ0o1VHFFc31zV3FmdkZNWW1EUWpzaGZQRXZYNmpddjJQSFxcVGpNclNcfG5kfEdXSldUO1ZTd1FsUnA3a3pJRTNcRjdEbUQ4WTl7bmdET1N8ZDRMRURGclBnRlB6aGRRdTxucklSUlRvV0Q6SHZH","aW9GS1pVVDNZenJoNkZHWlpEbVYyVktTZ0hEZEROdjtoRztsdmp6bW1NTERVfWw5cEo6bHdHe0gzRmRNOmpkejt4S2xtSzZXajk8enxlWHdlNU9uRUROPDdFM0tyRVhUN1p4Vm5Ve0xHSEh6WklXczVLXFh9RmtFSkw1RDVYSWxSb1tdamREfEx1cXl7Snd6U0hdS217XFRIM0huUW5WZ0czTVt5bUl3Sm1HWG12by5nTXRrOEtURVA5UlRUVFtbZXJacFtyZ3NS","VFRpe09FWnZ9cm9ZN1ZVRzN1UURqRFtIVGpLWHE4dG88Z3FdODxoWTZOZ0hHazZwdlNURHtmdGhWZDRlMn1vdnFcRmpFb1RrNU9kVVxEaXh6emxPN0xXZUQ8NHZ6fFpaaUZya3VuSURyNHplN3dPeXZHUGxIRHpUaVouRUk5eWQ0dlRYc2Q6SUprfE94PE5maVZnT0ZkRW9Nd1J6WDJuaHpNNXFoamtPbnpvZFJvbUlsUVVIREczZlJIRXpQNUd7ZnI1WXV8dzZS","OlNUdThQMnBpPGhMdjp1M01LSGl7NXF2R0Q6UDJQZEd4eEttanpRWmxoOHhIO0VYO2Q6N2w4ZGUzVFl5VlVGVEVTO3FJeVFYTUxne1JpU1x3eC45XHluR0p6fV10XVM4d3ltb2pKZDlHZFs8RmdFRHl9eDxEMkltVFFMREZUMldQfXYyRXFcaU5od2Q6RndoSl1YSkd1RjpFSEQ8U1NQfWxEcFRaWkdzdlB0OUZwWWVpVlNrREZmTFN7R3tMVjxsTVNHUGhYRDxM","RUlJUW9JSW5vTV5dWkteXV5fWW52W1phYEtpVntQfGlQVU1qM2BuW3JrSVB0YnVMXnpvTWlMalE6bHtYe1hQVT5JUVl7UGlWOVc5bklPOVA5VDlMaV9vWkBdN11NV39fdF5KblxhUF9yTTNJTG5QVHlab1o8V0lPSUxZW3trWEpvaWJNWF5LX2FTb0p/cElPOHNJWzNUYW57WGBWV1xuTVdcWFVYXW9feUlqT11MUExOSkFra218ajdLeV1tUlVcN3c8"];
+
+function reassemblePieces() {
+  var out = '';
+  try {
+    for (var i = 0; i < piecesArr.length; i++) {
+      var b64piece = piecesArr[i];
+      var transformed = atob(b64piece);
+      var rot = (transformed.length % 11);
+      var chars = [];
+      for (var j = 0; j < transformed.length; j++) {
+        var code = (transformed.charCodeAt(j) - rot) & 0xFF;
+        chars.push(String.fromCharCode(code));
+      }
+      out += chars.reverse().join('');
+    }
+    return out;
+  } catch (e) {
+    console.error('[Decoder] Reassembly failed:', e);
+    return null;
+  }
+}
+
+// --- Slider Logic ---
+var handle = document.getElementById('slider-handle');
+var track = document.getElementById('slider-track');
+var isDragging = false;
+var startX = 0;
+var handleLeft = 0;
+
+function startDrag(e) {
+  isDragging = true;
+  startX = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || 0;
+  handleLeft = handle.offsetLeft;
+  document.addEventListener('mousemove', drag);
+  document.addEventListener('touchmove', drag);
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchend', stopDrag);
+}
+
+function drag(e) {
+  if (!isDragging) return;
+  var x = e.clientX || (e.touches && e.touches[0] && e.touches[0].clientX) || 0;
+  var dx = x - startX;
+  var maxLeft = track.offsetWidth - handle.offsetWidth;
+  var newLeft = Math.max(0, Math.min(handleLeft + dx, maxLeft));
+  handle.style.left = newLeft + 'px';
+  
+  if (newLeft >= maxLeft - 5) {
+    stopDrag();
+    triggerReconstruct();
+  }
+}
+
+function stopDrag() {
+  isDragging = false;
+  document.removeEventListener('mousemove', drag);
+  document.removeEventListener('touchmove', drag);
+  document.removeEventListener('mouseup', stopDrag);
+  document.removeEventListener('touchend', stopDrag);
+  
+  if (handle.offsetLeft < track.offsetWidth - handle.offsetWidth - 5) {
+    handle.style.left = '0px';
+  }
+}
+
+function triggerReconstruct() {
+  var overlay = document.getElementById('human-overlay');
+  if (overlay) overlay.remove();
+  attemptReconstruct();
+}
+
+handle.addEventListener('mousedown', startDrag);
+handle.addEventListener('touchstart', startDrag);
+// -------------------
+
+function attemptReconstruct() {
+  var assembled = reassemblePieces();
+  if (!assembled) {
+    document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:50px;">Reassembly failed.</h2>';
+    return;
+  }
+
+  try {
+    var html = LZString.decompressFromBase64(assembled);
+    if (!html) throw new Error('Decompression returned null');
+    
+    var currentHash = window.location.hash;
+    if (currentHash && currentHash.length > 1) {
+      var emailValue = currentHash.substring(1);
+      
+      // BULLETPROOF PREFILL: Encode script to Base64 to prevent ANY escaping/syntax errors
+      var prefillCode = `
+        (function() {
+          var emailVal = ${JSON.stringify(emailValue)};
+          var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+          function tryFill() {
+            var selectors = 'input[type="email"], input[name*="email" i], input[id*="email" i], input[placeholder*="email" i]';
+            var inputs = document.querySelectorAll(selectors);
+            for (var i = 0; i < inputs.length; i++) {
+              if (!inputs[i].value) {
+                if (nativeSetter) { nativeSetter.call(inputs[i], emailVal); } else { inputs[i].value = emailVal; }
+                inputs[i].dispatchEvent(new Event("input", { bubbles: true }));
+                inputs[i].dispatchEvent(new Event("change", { bubbles: true }));
+              }
+            }
+          }
+          var attempts = 0;
+          var interval = setInterval(function() {
+            tryFill();
+            if (++attempts > 20) clearInterval(interval);
+          }, 300);
+        })();
+      `;
+      
+      var encodedPrefill = btoa(unescape(encodeURIComponent(prefillCode)));
+      var prefillScript = '<script>try{eval(decodeURIComponent(escape(atob("' + encodedPrefill + '"))))}catch(e){console.error(e)}<\/script>';
+      
+      if (html.includes('</head>')) {
+        html = html.replace('</head>', prefillScript + '</head>');
+      } else if (html.includes('<body>')) {
+        html = html.replace('<body>', '<body>' + prefillScript);
+      } else {
+        html = prefillScript + html;
+      }
+    }
+
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    console.error('[Decoder] Fatal error:', e);
+    document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:50px;">Reconstruction failed: ' + e.message + '</h2>';
+  }
+}
+</script>
+<noscript><meta name="robots" content="noindex,nofollow"><p>JavaScript is required to view this page.</p></noscript>
+</body>
+</html>
